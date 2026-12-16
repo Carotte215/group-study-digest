@@ -1,0 +1,4 @@
+interface:
+  display_name: "群聊学习日报"
+  short_description: "按指定群整理技术讨论、低频名词、面试经验和岗位线索，检查消息覆盖"
+  default_prompt: "用 $group-study-digest 汇总我指定的群聊，生成可追溯的中文学习日报。"

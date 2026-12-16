@@ -1,0 +1,15 @@
+{
+  "name": "group-study-digest",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Local group discussion intake and source-aware learning notes",
+  "engines": {"node": ">=24"},
+  "scripts": {
+    "init": "node skills/group-study-digest/scripts/daily.mjs init",
+    "digest:prepare": "node skills/group-study-digest/scripts/daily.mjs prepare",
+    "daily:wechat": "node native/once.mjs",
+    "publish:notes": "node skills/group-study-digest/scripts/daily.mjs publish",
+    "test": "node tests/window-regression.mjs && node tests/daily-regression.mjs"
+  }
+}

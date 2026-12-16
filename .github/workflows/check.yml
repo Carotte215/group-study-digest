@@ -1,0 +1,24 @@
+name: Offline tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  js:
+    strategy:
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm test
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          ./native/build.ps1
+          $run = Start-Process -WindowStyle Hidden -FilePath .\bin\QuietProbe.exe -ArgumentList '--self-test' -Wait -PassThru
+          if ($run.ExitCode -ne 0) { throw "Page tests failed: $($run.ExitCode)" }
