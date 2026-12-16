@@ -33,10 +33,12 @@ internal sealed class Row {
     }
 }
 internal sealed class Pages {
+    public int MessageCount {get{return Rows.Count(row=>!Row.IsTime(row.Text));}}
     public List<Row> Rows=new List<Row>();
     public int Overlap=0;
     public int Growth=0;
     public string Add(List<Row> page){
+        if(Object.ReferenceEquals(page,Rows)&&Rows.Count>0)return "stable";
         if(page.Count==0)return "empty";
         if(Rows.Count==0){Rows.AddRange(page);return "first";}
         if(page.Select(r=>r.Key).SequenceEqual(Rows.Select(r=>r.Key)))return "stable";

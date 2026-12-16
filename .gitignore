@@ -8,8 +8,11 @@
 /obj/
 /dist/
 **/sources.json
+**/local.json
 **/input.json
 **/draft.json
+**/brief.json
+*.exe.bak
 *.sqlite*
 *.db*
 *.exe

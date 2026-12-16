@@ -1,8 +1,8 @@
 # Group Study Digest · 群聊学习日报
 
-把技术讨论整理成一份带来源、可复习的中文笔记。跨群合并同一问题的追问、反例和更正，保留偶然出现的术语、项目链接、真实面经和有时效的求职信息。
+把群聊整理成一份简洁的中文 PDF 日报。围绕具体问题，串起不同观点、理由、追问与更正。有价值的实习、面经和校招信息单独列出，区分当事人经历、群内转述和招聘消息。
 
-**适合每天集中整理一次。** 文件导入、去重、引用检查和 Markdown 导出都可本地运行。Codex Skill 负责理解和写作。原始材料保留在本地工作目录，交给模型的内容会由所使用的模型服务处理。
+**适合每天集中整理一次。** 文件导入、去重、引用检查和 PDF、Markdown 导出都可本地运行。Codex Skill 负责理解和写作。原始材料保留在本地工作目录，交给模型的内容会由所使用的模型服务处理。
 
 | 入口 | 支持情况 |
 | --- | --- |
@@ -10,6 +10,21 @@
 | Windows 微信独立聊天窗 | 可通过 Codex Computer Use 读取当前已加载的文字，不主动输入或切换焦点 |
 | Windows 一次性历史回读 | 实验功能。验证每段重叠，不能确认时标记缺口。依赖客户端版本，不能保证整日覆盖 |
 | Windows QQ | 优先用文件。独立窗口 OCR 为可选实验，默认关闭 |
+
+## 项目目录
+
+日常在聊天中说出群名和时间范围即可。所有微信群共用 `bin/QuietProbe.exe`，由 Skill 按需调用，无需逐群下载、编译或双击程序。
+
+| 目录 | 用途 |
+| --- | --- |
+| `outputs/` | 已生成的日报，旧版本可放进子目录 |
+| `work/group-study/` | 本机私有配置、诊断和索引。原始批次在 `inbox/`，每次的材料与草稿在 `runs/` |
+| `work/archive/` | 可选的本机历史备份，不参与采集或日报生成 |
+| `bin/` | 本机生成的 Windows 采集程序 |
+| `skills/group-study-digest/` | 对话入口、整理规则和 PDF 导出 |
+| `native/`、`tests/`、`docs/` | Windows 采集源码、离线测试和说明 |
+
+前三个数据目录及编译产物均由 Git 忽略。离线测试使用系统临时目录，结束后自行清理。
 
 ## 从文件开始
 
@@ -43,13 +58,23 @@ npm run digest:prepare -- 2026-04-08
 
 把 [技能目录](skills/group-study-digest) 复制到个人 Codex 技能目录，或直接让 Codex 读取其中的 SKILL.md。在仓库根目录开始对话。
 
-> 用 $group-study-digest 从已导入的 2026-04-08 材料生成学习日报。说明测试口径，补一个验证思路，分别列出讨论中已证实的事实和仍待确认的假设。
+> 用 $group-study-digest 整理已导入的 2026-04-08 材料，生成 PDF 日报。把大家的问题和不同观点讲清楚，有具体面经就一起整理。
 
-也可手工编辑本次运行目录的 `draft.json`，执行 `npm run publish:notes -- <run>`。报告写到 `outputs/`。CLI 不会自行请求网络或向群聊发布。每条主题必须引用当批材料；引用检查不替代人工核实。
+也可按[草稿约定](skills/group-study-digest/references/input.md)手工写入本次运行目录的 `brief.json`，执行 `npm run publish:pdf -- <run>`。PDF 需要 Python 3、ReportLab 和中文字体。按需导出 Markdown 时使用 `draft.json` 和 `npm run publish:notes -- <run>`。报告写到 `outputs/`。CLI 不会自行请求网络或向群聊发布。每个话题和观点必须引用当批材料，内容由写作者核实。
 
 ## Windows 窗口和验证
 
-参见 [后台试读说明](docs/windows.md)。编译后，`npm run daily:wechat` 将配置为 both 的微信来源回读一次，打印本批覆盖情况，再运行本地材料整理。它不会启动 QQ 截图或自动发送给模型。导入与学习日报可独立于 Windows 工具使用。项目不注册计划任务，不安装常驻监听。
+安装好 [群聊学习日报 Skill](skills/group-study-digest) 并绑定本机项目后，在能运行本地命令的聊天中说“用群聊学习日报测一下示例研讨群过去 24 小时，不保存正文”。也可以用有本机访问权限的 Dot 发起同一任务。程序按指定群运行一次，退出后不驻留。先让微信独立聊天窗停在最新消息，放在后台，保持未最小化。
+
+在项目根目录也可以运行单群命令。下例使用配置为 `wechat` 和 `both` 的示例来源 `demo_wx`。前两条不保存消息正文，最后一条写入本地明文并为该群准备日报材料。
+
+```sh
+npm run wechat -- plan demo_wx
+npm run wechat -- check demo_wx
+npm run wechat -- collect demo_wx
+```
+
+参见 [本机绑定和后台试读说明](docs/windows.md)。需要全部来源时，`npm run daily:wechat` 将配置为 both 的微信来源回读一次，打印本批覆盖情况，再运行全清单材料整理。它不会启动 QQ 截图或自动发送给模型。导入与学习日报可独立于 Windows 工具使用。项目不注册计划任务，不安装常驻监听。
 
 ```sh
 npm test

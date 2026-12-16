@@ -1,4 +1,4 @@
 interface:
   display_name: "群聊学习日报"
-  short_description: "按指定群整理技术讨论、低频名词、面试经验和岗位线索，检查消息覆盖"
-  default_prompt: "用 $group-study-digest 汇总我指定的群聊，生成可追溯的中文学习日报。"
+  short_description: "按需测试一个微信群的 24 小时回读，整理技术讨论、面经和岗位线索"
+  default_prompt: "用 $group-study-digest 把指定群的问题、各方观点和讨论结果整理成简洁的静态 PDF 日报。有价值的实习、面经和校招消息单独列出。"

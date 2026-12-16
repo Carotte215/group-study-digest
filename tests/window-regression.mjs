@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
-import {mkdtempSync,writeFileSync,readFileSync,mkdirSync} from 'node:fs';
+import {writeFileSync} from 'node:fs';
+import {testWorkspace} from './workspace.mjs';
 import {join} from 'node:path';
 import {setup,config,prepare,windows,stamp} from '../skills/group-study-digest/scripts/store.mjs';
 import {observe,parseWindow} from '../skills/group-study-digest/scripts/window.mjs';
-mkdirSync('work',{recursive:true}); const root=mkdtempSync('work/replay-');
+const root=testWorkspace();
 const s={group:'小组',id:'wx01',platform:'wechat',mode:'both',pair:true},qq={id:'qq01',group:'小组',platform:'qq',mode:'files'};
 const cfg=join(root,'sources.json');
 function put(file,obj){writeFileSync(file,JSON.stringify(obj))}

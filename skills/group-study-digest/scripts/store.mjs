@@ -143,8 +143,14 @@ function ingest(db,s,batch,origin,now){
   }catch(e){db.exec('ROLLBACK');throw e}
   return {id:s.id,origin,status,accepted:out.length,added,skipped:skip,...(batch.evidence?{capture:batch.evidence}:{})};
 }
-export function files(root){
-  const src=config(root),db=dbOpen(root,src),result=[];
+function selected(all,id){
+  if(id===undefined)return all;
+  const subset=all.filter(s=>s.id===id);
+  if(subset.length!==1)throw Error('Unknown source');
+  return subset;
+}
+export function files(root,onlyId){
+  const all=config(root),src=selected(all,onlyId),db=dbOpen(root,src),result=[];
   try{
     for(const s of src.filter(s=>s.mode!=='window')){
       const folder=join(root,'inbox',s.id);
@@ -153,7 +159,7 @@ export function files(root){
       const list=readdirSync(folder,{withFileTypes:true}).filter(f=>f.isFile()&&/\.(txt|json)$/i.test(f.name));
       if(!list.length)result.push({id:s.id,status:'empty_inbox'});
       for(const [index,f] of list.entries()){
-        try{result.push({...ingest(db,s,parseFile(join(folder,f.name),s,src.some(other=>other.id!==s.id&&other.group===s.group)),'file',stamp()),index:index+1})}
+        try{result.push({...ingest(db,s,parseFile(join(folder,f.name),s,all.some(other=>other.id!==s.id&&other.group===s.group)),'file',stamp()),index:index+1})}
         catch(e){
           const status=['source_mismatch','duplicate_id','checksum_mismatch'].includes(e.message)?e.message:'invalid_file';
           result.push({id:s.id,status,index:index+1});
@@ -184,15 +190,37 @@ export async function windows(sky,root,ids,{save=false}={}){
     return result;
   }finally{db?.close()}
 }
-export function prepare(root,date,now=Date.now()){
-  const src=config(root);
+export function prepare(root,date,now=Date.now(),onlyId,fullBatch){
+  const src=selected(config(root),onlyId);
   if(date&&!validDay(date))throw Error('Bad date');
   const cutoff=stamp(now),from=date?date+' 00:00':stamp(now-86400000);
   const to=date?date+' 23:59':cutoff;
   if(from>cutoff)throw Error('Future date');
   const through=to<cutoff?to:cutoff;
   const report={from,through,sources:[],rows:[],context:[]};
-  const imported=files(root),db=dbOpen(root,src);
+  // A verified 24-hour capture is a single ordered snapshot. Reloading older
+  // partial captures can shift the same text to different separator minutes.
+  // Keep the history intact, but use this batch alone for the live report.
+  if(fullBatch!==undefined){
+    if(!onlyId||date||src.length!==1||src[0].platform!=='wechat'||src[0].mode!=='both'||
+       !/^\d{8}-\d{6}-\d{3}$/.test(fullBatch))throw Error('Invalid full batch');
+    const s=src[0],inbox=join(root,'inbox'),folder=join(inbox,s.id),path=join(folder,'batch-'+fullBatch+'.json');
+    if([inbox,folder,path].some(p=>lstatSync(p).isSymbolicLink())||!lstatSync(path).isFile())throw Error('Invalid batch path');
+    const batch=parseFile(path,s,true);
+    if(batch.evidence?.mode!=='window_text'||batch.evidence.status!=='crossed_start'||
+       Date.parse(batch.evidence.observedAt+'+08:00')!==now)throw Error('Capture does not match request');
+    const {out,skip}=norm(batch,s);
+    if(skip||!out.length||out.some((r,i)=>r.when<from||r.when>through||(i>0&&r.when<out[i-1].when)))
+      throw Error('Invalid capture times or rows');
+    const db=dbOpen(root,src);
+    let file;
+    try{file=ingest(db,s,batch,'file',stamp())}finally{db.close()}
+    report.rows=out.map(r=>({id:r.mid,at:r.when,text:r.text,parent:r.parent,inferred:r.inferred,origin:'file'}));
+    report.sources.push({id:s.id,platform:s.platform,count:out.length,first:out[0].when,last:out.at(-1).when,
+      coverage:'partial',missing:0,inferred:out.length,window:null,gaps:0,files:[file]});
+    return report;
+  }
+  const imported=files(root,onlyId),db=dbOpen(root,src);
   try{
     const context=new Map();
     for(const s of src){

@@ -2,9 +2,14 @@ import fs from 'node:fs'
 import {spawnSync} from 'node:child_process'
 import assert from 'node:assert/strict'
 import {stamp} from '../skills/group-study-digest/scripts/store.mjs'
-import {resolve} from 'node:path'; const root='work/group-study/', script=resolve('skills/group-study-digest/scripts/daily.mjs'); fs.mkdirSync('work',{recursive:true}); process.chdir(fs.mkdtempSync('work/test-daily-'));fs.mkdirSync(root,{recursive:true})
+import {resolve} from 'node:path'
+import {testWorkspace} from './workspace.mjs'
+const cwd=testWorkspace()
+const root=resolve(cwd,'work/group-study')+'/'
+const script=resolve('skills/group-study-digest/scripts/daily.mjs')
+fs.mkdirSync(root,{recursive:true})
 const put=(path,obj)=>fs.writeFileSync(root+path,JSON.stringify(obj))
-const run=(...args)=>{const res=spawnSync(process.execPath,[script,...args],{encoding:'utf8'}); if(res.status!==0)throw Error(res.stderr); return JSON.parse(res.stdout)}
+const run=(...args)=>{const res=spawnSync(process.execPath,[script,...args],{cwd,encoding:'utf8'}); if(res.status!==0)throw Error(res.stderr); return JSON.parse(res.stdout)}
 const sources=[{id:'wx01',group:'模拟甲组',platform:'wechat',mode:'files'},{id:'qq01',group:'模拟乙组',platform:'qq',mode:'files'}]
 put('sources.json',{sources});run('init')
 const today=stamp().slice(0,10),yest=stamp(Date.now()-86400000).slice(0,10)
@@ -30,4 +35,25 @@ assert.throws(()=>publish({...card,refs:[data.context[0].id]}),/Missing current 
 assert.throws(()=>publish({...card,refs:[qq.id]}),/Source link not present/)
 assert.throws(()=>publish({...card,title:sources[0].group}),/sensitive/)
 const out=publish(card);console.log(fs.readFileSync(out.path,'utf8'))
+const brief=draft=>{
+  put('runs/'+b.run+'/brief.json',draft)
+  return run('publish-pdf',b.run)
+}
+const topic={title:'首轮怎么计时？',summary:'有人提出单列首轮。',refs:[wx.id]}
+const view={text:'另一组建议先试五轮。',refs:[qq.id]}
+const career={title:'实习一面',summary:'面试官追问了预热次数。',source:'面试亲历',refs:[qq.id]}
+assert.throws(()=>brief({topics:[],careers:[]}),/Missing discussion/)
+assert.throws(()=>brief({topics:[{...topic,views:[{...view,refs:[data.context[0].id]}]}]}),/Missing current evidence/)
+assert.throws(()=>brief({topics:[{...topic,views:[{...view,text:sources[0].group}]}]}),/sensitive/)
+assert.throws(()=>brief({topics:[{...topic,takeaway:'https:\/\/example.org/private'}]}),/sensitive/)
+assert.throws(()=>brief({intro:'wxid_example',topics:[topic]}),/sensitive/)
+assert.throws(()=>brief({careers:[{...career,source:'未分类'}]}),/career source/)
+assert.throws(()=>brief({careers:[{...career,refs:[]}]}),/Missing current evidence/)
+assert.throws(()=>brief({careers:[{...career,summary:'电话 13800000000'}]}),/sensitive/)
+assert.throws(()=>brief({resources:[{...topic,refs:['unknown']}]}),/Missing current evidence/)
+if(process.env.GROUP_STUDY_TEST_PDF==='1'){
+  const pdf=brief({topics:[{...topic,views:[view]}],resources:[{...topic,title:'测试记录'}]})
+  assert.equal(pdf.careers,0)
+  assert.equal(fs.readFileSync(pdf.path).subarray(0,5).toString(),'%PDF-')
+}
 console.log('PASS')
