@@ -1,0 +1,4 @@
+interface:
+  display_name: "Group Study Digest"
+  short_description: "Summarize WeChat and QQ discussions in an English PDF"
+  default_prompt: "Use $group-study-digest-en to turn the selected discussions into a concise English PDF with the main questions, different views and useful interview or job leads."

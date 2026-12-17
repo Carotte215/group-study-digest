@@ -1,5 +1,7 @@
 # Group Study Digest · 群聊学习日报
 
+**简体中文** · [English](README.en.md)
+
 把群聊整理成一份简洁的中文 PDF 日报。围绕具体问题，串起不同观点、理由、追问与更正。有价值的实习、面经和校招信息单独列出，区分当事人经历、群内转述和招聘消息。
 
 **适合每天集中整理一次。** 文件导入、去重、引用检查和 PDF、Markdown 导出都可本地运行。Codex Skill 负责理解和写作。原始材料保留在本地工作目录，交给模型的内容会由所使用的模型服务处理。
@@ -55,6 +57,8 @@ npm run digest:prepare -- 2026-04-08
 不传日期时选取最近 24 小时，按北京时间计算。命令在 `work/group-study/runs/<run>/input.json` 生成私有材料。查看 [输入与草稿约定](skills/group-study-digest/references/input.md) 了解多行 JSON、回复链、证据引用和链接校验。
 
 ## 用 Codex 整理
+
+需要英文日报时，运行 `npm run skill:en`，将生成的 `dist/group-study-digest-en/` 复制到个人 Codex 技能目录。用 `$group-study-digest-en` 调用，默认生成英文 PDF。两种语言的 Skill 可以同时安装，中文版仍默认生成中文日报。详见[英文版使用说明](README.en.md)。
 
 把 [技能目录](skills/group-study-digest) 复制到个人 Codex 技能目录，或直接让 Codex 读取其中的 SKILL.md。在仓库根目录开始对话。
 

@@ -5,6 +5,7 @@ import os
 import re
 import sys
 from pathlib import Path
+import reportlab
 from reportlab.lib.colors import HexColor
 from reportlab.lib.pagesizes import A4
 from reportlab.pdfbase import pdfmetrics
@@ -12,8 +13,14 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen.canvas import Canvas
 
 spec = json.load(sys.stdin.buffer)
-fonts = Path(os.environ.get("WINDIR", "C:/Windows")) / "Fonts"
-for family, filename in (("Regular", "msyh.ttc"), ("Bold", "msyhbd.ttc")):
+english = spec.get("language") == "en"
+if english:
+    fonts = Path(reportlab.__file__).parent / "fonts"
+    filenames = ("Vera.ttf", "VeraBd.ttf")
+else:
+    fonts = Path(os.environ.get("WINDIR", "C:/Windows")) / "Fonts"
+    filenames = ("msyh.ttc", "msyhbd.ttc")
+for family, filename in zip(("Regular", "Bold"), filenames):
     path = os.environ.get("GROUP_STUDY_FONT_" + family.upper(), str(fonts / filename))
     pdfmetrics.registerFont(TTFont(family, path, subfontIndex=0))
 
@@ -44,14 +51,17 @@ def wrap(text, face, size, width):
     def measure(s):
         return pdfmetrics.stringWidth(s, face, size)
 
-    tokens = re.findall(r"[（《「“【]?(?:[a-zA-Z0-9_#]+(?:[.+%/#_-][a-zA-Z0-9_]*)*|.)[，。！？：、）】》」”％…]*", text)
+    if english:
+        tokens = re.findall(r"\s*\S+", text)
+    else:
+        tokens = re.findall(r"[（《「“【]?(?:[a-zA-Z0-9_#]+(?:[.+%/#_-][a-zA-Z0-9_]*)*|.)[，。！？：、）】》」”％…]*", text)
     line = ""
     for word in tokens:
         if measure(line + word) > width:
             if line.strip():
                 yield line.strip()
             line = ""
-            for ch in word:
+            for ch in (word.lstrip() if english else word):
                 if measure(line + ch) > width:
                     yield line
                     line = ""
@@ -74,7 +84,8 @@ def section(title):
 
 
 def groups():
-    for key, label in (("topics", ""), ("careers", "实习与求职"), ("resources", "群里分享的资料")):
+    for key, label in (("topics", ""), ("careers", "Internships and jobs" if english else "实习与求职"),
+                       ("resources", "Shared resources" if english else "群里分享的资料")):
         for i, item in enumerate(spec.get(key, [])):
             parts = [section(label)] if label and i == 0 else []
             if key == "resources":
@@ -112,7 +123,10 @@ def header():
     rule(40)
     put(M, 61, spec["date"], 10, accent)
     if pdf.getPageNumber() > 1:
-        put(W - M, 61, spec["title"], 10, muted, right=True)
+        size = 10
+        if english:
+            size = min(size, 10 * (W - 2 * M - 90) / pdfmetrics.stringWidth(spec["title"], "Regular", 10))
+        put(W - M, 61, spec["title"], size, muted, right=True)
         return 82
     y = draw(71, para(spec["title"], 23, 32, 0, ink, "Bold")[1])
     if spec.get("intro"):
@@ -122,7 +136,10 @@ def header():
 
 def end_page():
     rule(H - 49)
-    put(M, H - 31, spec["note"], 9, muted)
+    size = 9
+    if english:
+        size = min(size, 9 * (W - 2 * M - 25) / pdfmetrics.stringWidth(spec["note"], "Regular", 9))
+    put(M, H - 31, spec["note"], size, muted)
     put(W - M, H - 31, str(pdf.getPageNumber()), 9, muted, right=True)
     pdf.showPage()
 

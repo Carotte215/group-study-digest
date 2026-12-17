@@ -1,5 +1,7 @@
 # 单群暂停与断点恢复回归测试
 
+**简体中文** · [English](README.en.md)
+
 在 Windows 项目根目录运行 `python tests/resume/run.py`，需要 Python 3.9+ 和本项目使用的 .NET Framework 编译器。脚本使用临时目录，结束后清理，不读取本地群配置，不访问微信或 QQ。
 
 测试直接编译当前的 Program、Resume、Pages、Increment、Selection 和原生自检代码。临时编译时隔离进程锁，替换时间来源和桌面适配器，让测试能重复跨过午夜、模拟前台占用，并在指定位置结束子进程。进程退出、断点落盘、启动新进程、消息核验和导出都实际执行。所有消息均为合成数据。

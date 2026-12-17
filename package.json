@@ -6,12 +6,13 @@
   "description": "Local group discussion intake and source-aware learning notes",
   "engines": {"node": ">=24"},
   "scripts": {
+    "skill:en": "node scripts/package-en.mjs",
     "init": "node skills/group-study-digest/scripts/daily.mjs init",
     "digest:prepare": "node skills/group-study-digest/scripts/daily.mjs prepare",
     "daily:wechat": "node native/once.mjs",
     "wechat": "node skills/group-study-digest/scripts/batch.mjs",
     "publish:pdf": "node skills/group-study-digest/scripts/daily.mjs publish-pdf",
     "publish:notes": "node skills/group-study-digest/scripts/daily.mjs publish",
-    "test": "node tests/window-regression.mjs && node tests/daily-regression.mjs && node tests/batch-regression.mjs"
+    "test": "node tests/window-regression.mjs && node tests/daily-regression.mjs && node tests/batch-regression.mjs && node tests/english-regression.mjs"
   }
 }
