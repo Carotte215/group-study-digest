@@ -87,6 +87,11 @@ npm test
 - 在你有权处理的群与设备上使用。采集前先确认群名、时间范围及分享权限。
 - 归档、草稿和输出为本地明文。不要将工作目录、图片、真实群名、群内原句或诊断文件发到公开仓库或 issue。联系方式遮盖属于基础检查，分享前需复核。
 - 身份校验基于窗口标题、应用及可用的界面结构。两个群重名时应分开处理。
-- 设计参考了 [BBuf 的技术读本和日报思路](https://github.com/BBuf/AI-Infra-Auto-Driven-SKILLS)。本项目独立实现了 Windows 试读与导入、验证流程。
+
+## 致谢 / Acknowledgements
+
+感谢 BBuf 开源 [wechat-scroll-ocr](https://github.com/BBuf/AI-Infra-Auto-Driven-SKILLS/tree/9857e6f41ef4639412454c628ed22e5964970ad8/skills/wechat-scroll-ocr)。本项目借鉴了按问题梳理技术群聊、呈现不同观点及其适用条件的思路，也支持其归档格式中的 `rows` 和可选的 `capture.rowsDigest` 字段。
+
+## 许可证
 
 [MIT License](LICENSE)

@@ -74,3 +74,7 @@ description: 将指定微信群、QQ 群的讨论整理成简洁的 PDF 群聊�
 1. 运行 `node "SKILL/scripts/daily.mjs" prepare`（截至此刻的北京时间最近 24 小时），或在末尾加 `YYYY-MM-DD` 选择自然日。脚本检查文件来源、去重并保留回复关系。读取返回的 `work/group-study/runs/RUN_ID/input.json`。这份材料含私有正文，不能作为输出。若有组别错误、时间未定、片段断开或空群，报告实际范围。窗口的 inferred=0 为文件标注时间，1 为历史窗按本地当天推断，2 为首见或断档的观察时间，3 为连续衔接后的观察时间，4 为相邻时间分隔符。2、3 不能用作发言时间，4 不精确到单条。做指定自然日的日报时，将日期无法确认的观察项与当天实测分开，不能把观察日当作发言日。context 仅用于理解回复。
 2. 通读候选和回复关系，按上面的写法筛选。在当前 run 下写 `brief.json`，结构见 [输入约定](references/input.md)。每个话题、观点、求职条目和资料分别绑定本批 rows 的真实 ID。逐项核对数字、单位、归因、时效与后续更正，确保导语和小结可从正文所引材料得到。删除人名、群全名、敏感联系方式、私有链接和可识别原话。
 3. 运行 `node "SKILL/scripts/daily.mjs" publish-pdf RUN_ID`，渲染检查后交付一份 PDF。页脚简短说明覆盖情况，不把进度条目数当作正文条数。无可用材料时说明缺口，不发布空日报。原始输入和草稿留在本机。用户明确要求 Markdown 时可沿用 `draft.json` 和 `publish`。
+
+## 致谢 / Acknowledgements
+
+感谢 BBuf 开源 [wechat-scroll-ocr](https://github.com/BBuf/AI-Infra-Auto-Driven-SKILLS/tree/9857e6f41ef4639412454c628ed22e5964970ad8/skills/wechat-scroll-ocr)。本项目借鉴了按问题梳理技术群聊、呈现不同观点及其适用条件的思路，也支持其归档格式中的 `rows` 和可选的 `capture.rowsDigest` 字段。
